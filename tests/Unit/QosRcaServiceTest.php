@@ -13,7 +13,7 @@ class QosRcaServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->service = new QosRcaService();
+        $this->service = new QosRcaService;
     }
 
     public function test_rule_1_still_matches_original_table(): void
@@ -118,7 +118,7 @@ class QosRcaServiceTest extends TestCase
         $this->assertSame(6, $cause['rule_number']);
         $this->assertSame('Throughput', $cause['parameter']);
         $this->assertStringContainsString('Bandwidth', $cause['cause']);
-        $this->assertStringContainsString('speedtest', $cause['recommendation']);
+        $this->assertStringContainsStringIgnoringCase('speedtest', $cause['recommendation']);
         $this->assertStringContainsString('Rule 6', $result['summary']);
     }
 
@@ -156,6 +156,21 @@ class QosRcaServiceTest extends TestCase
         ));
 
         $this->assertSame(9, $result['causes'][0]['rule_number']);
+    }
+
+    public function test_rules_8_and_9_can_match_together(): void
+    {
+        $result = $this->service->analyze($this->classification(
+            throughput: 2,
+            delay: 3,
+            jitter: 1,
+            packetLoss: 2
+        ));
+
+        $this->assertCount(2, $result['causes']);
+        $this->assertSame([8, 9], array_column($result['causes'], 'rule_number'));
+        $this->assertStringContainsString('Rule 8', $result['summary']);
+        $this->assertStringContainsString('Rule 9', $result['summary']);
     }
 
     public function test_rule_10_handles_jitter_only_degradation(): void

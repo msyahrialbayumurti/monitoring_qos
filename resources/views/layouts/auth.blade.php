@@ -6,6 +6,13 @@
 
     <title>@yield('title', 'NETMONITOR')</title>
 
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <meta name="theme-color" content="#0d2148">
+
     <style>
         :root {
             --navy-950: #08152f;
@@ -564,6 +571,44 @@
 
             .auth-grid .auth-field {
                 margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-main {
+                padding: 24px 14px;
+            }
+
+            .auth-card {
+                padding: 21px 16px;
+                border-radius: 16px;
+            }
+
+            .auth-mobile-brand {
+                margin-bottom: 8px;
+            }
+
+            .auth-row {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .auth-sub {
+                margin-bottom: 18px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .auth-main {
+                padding: 18px 10px;
+            }
+
+            .auth-card {
+                padding: 18px 13px;
+            }
+
+            .auth-field input {
+                font-size: 12px;
             }
         }
 

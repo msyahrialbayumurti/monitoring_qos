@@ -351,7 +351,7 @@
     }
 </style>
 
-<aside class="sidebar">
+<aside class="sidebar" id="app-sidebar">
     {{-- BRAND --}}
     <div class="brand">
         <div class="brand-icon" aria-hidden="true">⌁</div>
@@ -407,6 +407,12 @@
            class="{{ request()->routeIs('notifications.*') ? 'active' : '' }}">
             <span class="menu-icon" aria-hidden="true">♢</span>
             <span class="menu-label">Notifikasi</span>
+        </a>
+
+        <a href="{{ route('profile.index') }}"
+           class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+            <span class="menu-icon" aria-hidden="true">☺</span>
+            <span class="menu-label">Profil Saya</span>
         </a>
 
         <a href="{{ route('settings.index') }}"

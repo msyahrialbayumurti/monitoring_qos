@@ -539,7 +539,7 @@
                     @if ($canEdit)
                         <div class="settings-actions">
                             <button type="submit" class="settings-save">
-                                <span aria-hidden="true">�o"</span>
+                                <span aria-hidden="true">✓</span>
                                 Simpan Pengaturan
                             </button>
                         </div>

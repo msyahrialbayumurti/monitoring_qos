@@ -200,59 +200,74 @@ class QosRcaService
                     'Throughput',
                     'Throughput',
                     'THROUGHPUT = BURUK/SEDANG AND DELAY = BAIK AND JITTER = BAIK AND PACKET LOSS = BAIK',
-                    'Bandwidth tidak sesuai dengan paket langganan, kongesti lokal, atau pembatasan/limit dari ISP.',
+                    'Bandwidth tidak sesuai paket, kongesti lokal, atau limit ISP.',
                     $throughputBuruk ? 'TINGGI' : 'SEDANG',
-                    'Uji speedtest langsung di router, cek QoS/limiter dan beban perangkat, bandingkan hasil dengan bandwidth paket, lalu pertimbangkan penambahan bandwidth.'
+                    'Speedtest langsung di router, cek QoS/limiter dan beban perangkat, bandingkan dengan paket, pertimbangkan upgrade.'
                 );
-            } elseif ($throughputBurukAtauSedang && $delayBurukAtauSedang && $jitterBaik && $packetLossBaik) {
+            }
+
+            if ($throughputBurukAtauSedang && $delayBurukAtauSedang && $jitterBaik && $packetLossBaik) {
                 $causes[] = $this->cause(
                     7,
                     'Throughput + Delay',
                     'Throughput + Delay',
                     'THROUGHPUT = BURUK/SEDANG AND DELAY = BURUK/SEDANG AND JITTER = BAIK AND PACKET LOSS = BAIK',
-                    'Kongesti jaringan lokal atau penurunan kualitas jalur ISP yang menyebabkan throughput rendah dan delay tinggi.',
+                    'Kongesti lokal atau penurunan jalur ISP yang menyebabkan throughput rendah dan delay tinggi.',
                     'TINGGI',
-                    'Cek beban trafik dan QoS/limiter, uji speedtest langsung di router, lalu eskalasi ke ISP jika delay tetap tinggi.'
+                    'Cek trafik dan QoS/limiter, speedtest di router, eskalasi ISP jika delay tetap tinggi.'
                 );
-            } elseif ($jitterBuruk && $throughputBurukAtauSedang) {
+            }
+
+            /*
+            | Rule 8 dan Rule 9 dapat muncul bersamaan saat Jitter BURUK,
+            | Packet Loss SEDANG, dan Throughput BURUK/SEDANG.
+            */
+
+            if ($jitterBuruk && $throughputBurukAtauSedang) {
                 $causes[] = $this->cause(
                     8,
                     'Jitter + Throughput',
                     'Jitter + Throughput',
                     'JITTER = BURUK AND THROUGHPUT = BURUK/SEDANG',
-                    'Interferensi frekuensi wireless atau kepadatan trafik access point disertai keterbatasan bandwidth.',
+                    'Interferensi wireless/kepadatan AP dan keterbatasan bandwidth.',
                     'TINGGI',
-                    'Evaluasi kanal Wi-Fi, pindahkan sebagian perangkat ke access point cadangan, kurangi beban AP, dan cek bandwidth uplink.'
+                    'Evaluasi kanal Wi-Fi, pindahkan perangkat ke AP cadangan, kurangi beban AP, cek uplink.'
                 );
-            } elseif ($packetLossIndex === 2 && $throughputBurukAtauSedang) {
+            }
+
+            if ($packetLossIndex === 2 && $throughputBurukAtauSedang) {
                 $causes[] = $this->cause(
                     9,
                     'Packet Loss + Throughput',
                     'Packet Loss + Throughput',
                     'PACKET LOSS = SEDANG AND THROUGHPUT = BURUK/SEDANG',
-                    'Kongesti bandwidth atau penurunan kualitas sinyal fisik yang mulai menyebabkan packet loss.',
+                    'Kongesti bandwidth atau penurunan kualitas sinyal fisik.',
                     'SEDANG',
-                    'Batasi jumlah perangkat per access point, cek kabel dan penempatan AP, lalu pertimbangkan penambahan bandwidth.'
+                    'Batasi perangkat per AP, cek kabel/penempatan AP, pertimbangkan tambah bandwidth.'
                 );
-            } elseif ($jitterBuruk && $delayBaik && $throughputBaik && $packetLossBaik) {
+            }
+
+            if ($jitterBuruk && $delayBaik && $throughputBaik && $packetLossBaik) {
                 $causes[] = $this->cause(
                     10,
                     'Jitter',
                     'Jitter',
                     'JITTER = BURUK AND DELAY = BAIK AND THROUGHPUT = BAIK AND PACKET LOSS = BAIK',
-                    'Interferensi frekuensi wireless atau kepadatan trafik pada access point.',
+                    'Interferensi wireless atau kepadatan trafik AP.',
                     'SEDANG',
-                    'Evaluasi kanal Wi-Fi, pindahkan perangkat ke access point cadangan, dan cek beban access point.'
+                    'Evaluasi kanal Wi-Fi, pindahkan perangkat ke AP cadangan, cek beban AP.'
                 );
-            } elseif ($packetLossBurukAtauSedang && $throughputBaik && $delayBaik && $jitterBaik) {
+            }
+
+            if ($packetLossBurukAtauSedang && $throughputBaik && $delayBaik && $jitterBaik) {
                 $causes[] = $this->cause(
                     11,
                     'Packet Loss',
                     'Packet Loss',
                     'PACKET LOSS = BURUK/SEDANG AND DELAY = BAIK AND JITTER = BAIK AND THROUGHPUT = BAIK',
-                    'Gangguan fisik jalur, kualitas sinyal wireless, atau kongesti sesaat pada jaringan.',
+                    'Gangguan fisik jalur, sinyal wireless, atau kongesti sesaat.',
                     $packetLossBuruk ? 'TINGGI' : 'SEDANG',
-                    'Cek kabel dan konektor, cek penempatan/interferensi access point, lalu ping beberapa target untuk memastikan lokasi gangguan.'
+                    'Cek kabel/konektor, cek AP, ping beberapa target untuk lokalisasi gangguan.'
                 );
             }
         }
@@ -289,14 +304,14 @@ class QosRcaService
                 12,
                 'Kombinasi Parameter',
                 $parameter,
-                'TIDAK ADA RULE SPESIFIK; PARAMETER TIDAK BAIK: ' . $parameter,
+                'TIDAK ADA RULE SPESIFIK; PARAMETER TIDAK BAIK: '.$parameter,
                 'Kombinasi penurunan beberapa parameter QoS: '
-                    . $parameter
-                    . '. Penyebab belum dapat dipastikan dari satu rule saja.',
+                    .$parameter
+                    .'. Penyebab belum dapat dipastikan dari satu rule saja.',
                 $condition === 'BURUK' ? 'TINGGI' : 'SEDANG',
                 'Lakukan pemeriksaan bertahap pada parameter '
-                    . $parameter
-                    . '; cek beban perangkat/AP, jalur kabel, dan kualitas layanan ISP.',
+                    .$parameter
+                    .'; cek beban perangkat/AP, jalur kabel, dan kualitas layanan ISP.',
                 true
             );
         }
@@ -315,8 +330,8 @@ class QosRcaService
             'required' => true,
             'condition' => $condition,
             'summary' => 'Indikasi masalah ditemukan pada parameter: '
-                . implode(', ', $parameterNames)
-                . ' (' . implode(', ', $ruleLabels) . ').',
+                .implode(', ', $parameterNames)
+                .' ('.implode(', ', $ruleLabels).').',
             'causes' => $causes,
         ];
     }
@@ -333,7 +348,7 @@ class QosRcaService
     ): array {
         return [
             'rule_number' => $ruleNumber,
-            'rule_label' => 'Rule ' . $ruleNumber,
+            'rule_label' => 'Rule '.$ruleNumber,
             'rule_name' => $ruleName,
             'parameter' => $parameter,
             'condition' => $condition,

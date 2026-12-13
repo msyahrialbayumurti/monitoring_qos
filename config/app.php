@@ -124,6 +124,8 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'ops_token' => env('OPS_TOKEN'),
+
     'cipher' => 'AES-256-CBC',
 
     /*

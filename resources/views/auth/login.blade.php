@@ -78,6 +78,10 @@
                     <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
                     Ingat saya
                 </label>
+
+                <a href="{{ route('password.request') }}" style="color:#1765dc;font-size:11px;font-weight:800;text-decoration:none;">
+                    Lupa password?
+                </a>
             </div>
 
             <button type="submit" class="auth-submit">

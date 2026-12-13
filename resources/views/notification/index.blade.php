@@ -917,6 +917,8 @@
 
         @endforelse
 
+        </div>
+
 
 
         {{-- PAGINATION --}}

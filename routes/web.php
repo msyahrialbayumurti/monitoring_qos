@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\MonitoringHistoryController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QosAnalysisController;
 use App\Http\Controllers\QosTestController;
 use App\Http\Controllers\RecommendationController;
@@ -31,6 +33,18 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
+
+    Route::get('/lupa-password', [PasswordResetController::class, 'showForgotForm'])
+        ->name('password.request');
+
+    Route::post('/lupa-password', [PasswordResetController::class, 'sendOtp'])
+        ->name('password.email');
+
+    Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])
+        ->name('password.reset.form');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'resetWithOtp'])
+        ->name('password.reset.otp');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -104,6 +118,15 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     | Semua pengguna memiliki hak yang sama.
     */
+
+    Route::get('/profil', [ProfileController::class, 'index'])
+        ->name('profile.index');
+
+    Route::put('/profil', [ProfileController::class, 'updateAccount'])
+        ->name('profile.update');
+
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password.update');
 
     Route::get('/pengaturan', [SettingsController::class, 'index'])
         ->name('settings.index');

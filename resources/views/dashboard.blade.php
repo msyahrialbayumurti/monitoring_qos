@@ -2230,7 +2230,6 @@
 
                     <div class="qos-chart-actions">
                         <span class="panel-subtitle">{{ $chartMeasurements->count() }} data</span>
-                        <button type="button" id="qosReplayButton" class="qos-replay" aria-label="Putar ulang animasi grafik">&#8635; Putar animasi</button>
                     </div>
 
                 </div>
@@ -2401,6 +2400,7 @@
                 </div>
 
 
+                <div class="table-wrapper">
                 <table class="school-table">
 
                     <thead>
@@ -2535,6 +2535,7 @@
                     </tbody>
 
                 </table>
+                </div>
 
             </div>
 
@@ -2766,6 +2767,8 @@
 
             </div>
 
+        </section>
+
 
 
         <!-- =================================================
@@ -2842,8 +2845,6 @@
                     </div>
                 </div>
 
-                </div>
-
 
 
                 <div class="notification-item">
@@ -2888,9 +2889,6 @@
             Wi-Fi SMA/SMK Kecamatan Bukit Batu
 
         </div>
-
-
-    </main>
 @endsection
 
 @push('scripts')

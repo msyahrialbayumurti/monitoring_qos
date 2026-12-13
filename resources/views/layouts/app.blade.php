@@ -6,6 +6,13 @@
 
     <title>@yield('title', 'NETMONITOR')</title>
 
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <meta name="theme-color" content="#0d2148">
+
     <style>
         :root {
             --navy-950: #08152f;
@@ -669,10 +676,385 @@
     </style>
 
     @yield('styles')
+
+    <style>
+        /* ========================================
+           RESPONSIVE GLOBAL
+        ======================================== */
+
+        .app-layout .app-content,
+        .app-layout .app-content > *,
+        .app-layout .panel,
+        .app-layout .card,
+        .app-layout .table-card,
+        .app-layout .form-card {
+            min-width: 0;
+        }
+
+        .app-layout .app-content .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .app-layout .app-content .table-wrapper > table {
+            margin-bottom: 0;
+        }
+
+        .app-layout .rca-cause,
+        .app-layout .dss-content,
+        .app-layout .notification-text {
+            overflow-wrap: anywhere;
+        }
+
+        .app-menu-toggle,
+        .app-menu-backdrop {
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+            .content-grid,
+            .analysis-grid,
+            .settings-layout,
+            .profile-layout,
+            .school-form-layout,
+            .school-edit-layout {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .metrics {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+
+            .summary-grid,
+            .stats,
+            .school-overview {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            .school-agent-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .topbar,
+            .header,
+            .monitoring-header,
+            .notification-header,
+            .page-header,
+            .school-card-header,
+            .school-form-hero,
+            .school-edit-hero,
+            .settings-hero,
+            .profile-hero {
+                align-items: stretch !important;
+                flex-direction: column !important;
+            }
+
+            .top-actions {
+                justify-content: flex-start !important;
+                width: 100%;
+            }
+
+            .date-box,
+            .settings-date,
+            .profile-date {
+                align-self: flex-start;
+                white-space: normal !important;
+            }
+
+            .bottom-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .rca-item {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 6px;
+            }
+
+            .confidence {
+                text-align: left !important;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .app-layout > .app-content {
+                width: 100% !important;
+                margin-left: 0 !important;
+                padding: 78px 18px 24px !important;
+            }
+
+            .app-layout > .sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: min(86vw, 320px) !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                min-height: 0 !important;
+                padding: 80px 18px 20px !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                transform: translateX(-105%);
+                transition: transform .28s ease;
+                z-index: 1200 !important;
+            }
+
+            body.app-menu-open .app-layout > .sidebar {
+                transform: translateX(0);
+            }
+
+            .app-menu-toggle {
+                position: fixed;
+                top: 14px;
+                left: 14px;
+                z-index: 1300;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-height: 42px;
+                padding: 0 14px;
+                border: 1px solid rgba(255,255,255,.25);
+                border-radius: 12px;
+                color: #fff;
+                background: linear-gradient(135deg, #1e6ee8, #0d4fb5);
+                box-shadow: 0 8px 22px rgba(5,28,66,.28);
+                font-size: 12px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+
+            .app-menu-toggle:focus-visible {
+                outline: 3px solid rgba(147,197,253,.8);
+                outline-offset: 2px;
+            }
+
+            .app-menu-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 1100;
+                display: block;
+                opacity: 0;
+                pointer-events: none;
+                background: rgba(4,17,39,.58);
+                backdrop-filter: blur(2px);
+                transition: opacity .22s ease;
+            }
+
+            body.app-menu-open .app-menu-backdrop {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            body.app-menu-open {
+                overflow: hidden;
+            }
+
+            .app-layout .sidebar-network-art {
+                display: none !important;
+            }
+
+            .app-layout .sidebar-status {
+                margin-top: 16px !important;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            .bottom-grid,
+            .summary-grid,
+            .stats,
+            .school-overview,
+            .settings-layout,
+            .profile-layout {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .rca-item {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 6px;
+            }
+
+            .confidence {
+                text-align: left !important;
+            }
+
+            .topbar,
+            .header,
+            .monitoring-header,
+            .notification-header,
+            .page-header,
+            .school-card-header,
+            .school-form-hero,
+            .school-edit-hero {
+                align-items: stretch !important;
+                flex-direction: column !important;
+            }
+
+            .top-actions {
+                justify-content: flex-start !important;
+                width: 100%;
+            }
+
+            .date-box,
+            .settings-date,
+            .profile-date {
+                align-self: flex-start;
+                white-space: normal !important;
+            }
+
+            .filter-form,
+            .filter-form .form-group {
+                width: 100%;
+            }
+
+            .filter-form .form-group {
+                min-width: 0 !important;
+                flex-basis: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .monitoring-header .school-select,
+            .monitoring-header select {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .school-agent-token-row {
+                flex-wrap: wrap;
+            }
+
+            .school-agent-token-row input {
+                flex: 1 1 180px;
+                min-width: 0;
+            }
+
+            .pagination,
+            .pagination-area,
+            .table-header-actions,
+            .notification-panel-actions {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-layout > .app-content {
+                padding: 74px 14px 18px !important;
+            }
+
+            .metrics,
+            .summary-grid,
+            .stats,
+            .school-overview,
+            .settings-info-grid,
+            .profile-info-grid,
+            .school-form-aside {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .school-form-aside-icon {
+                grid-row: auto !important;
+            }
+
+            .school-form-actions,
+            .school-edit-actions {
+                align-items: stretch !important;
+                flex-direction: column-reverse !important;
+            }
+
+            .school-form-btn,
+            .school-edit-btn {
+                width: 100% !important;
+            }
+
+            .topbar .school-select,
+            .topbar .school-select-static {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            .app-layout .app-content .panel,
+            .app-layout .app-content .card,
+            .app-layout .app-content .table-card,
+            .app-layout .app-content .form-card,
+            .app-layout .app-content .notification-list,
+            .app-layout .app-content .notification-pagination,
+            .app-layout .app-content .table-header {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-layout > .app-content {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+
+            .app-menu-toggle {
+                width: 42px;
+                padding: 0;
+            }
+
+            .app-menu-toggle span {
+                display: none;
+            }
+
+            .metrics {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .settings-hero,
+            .profile-hero {
+                padding: 18px !important;
+            }
+
+            .settings-card-header,
+            .settings-card-body,
+            .profile-card-header,
+            .profile-card-body {
+                padding: 16px !important;
+            }
+
+            .notification-page .notification-item {
+                gap: 10px;
+            }
+
+            .notification-page .notification-symbol {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+            }
+
+            .notification-page .notification-button-sm {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+        }
+    </style>
 </head>
 
 <body>
     <div class="app-layout">
+        <button
+            type="button"
+            class="app-menu-toggle"
+            aria-controls="app-sidebar"
+            aria-expanded="false"
+        >
+            <span aria-hidden="true">☰</span>
+            <span>Menu</span>
+        </button>
+
+        <div class="app-menu-backdrop" data-app-menu-close></div>
+
         @include('layouts.sidebar')
 
         <main class="app-content">
@@ -681,5 +1063,40 @@
     </div>
 
     @stack('scripts')
+
+    <script>
+        (function () {
+            const toggle = document.querySelector('.app-menu-toggle');
+            const sidebar = document.getElementById('app-sidebar');
+
+            if (!toggle || !sidebar) {
+                return;
+            }
+
+            const closeMenu = function () {
+                document.body.classList.remove('app-menu-open');
+                toggle.setAttribute('aria-expanded', 'false');
+            };
+
+            toggle.addEventListener('click', function () {
+                const isOpen = document.body.classList.toggle('app-menu-open');
+                toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeMenu);
+            });
+
+            document.querySelectorAll('[data-app-menu-close]').forEach(function (element) {
+                element.addEventListener('click', closeMenu);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeMenu();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
