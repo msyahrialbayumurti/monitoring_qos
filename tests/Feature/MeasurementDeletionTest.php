@@ -13,7 +13,7 @@ class MeasurementDeletionTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_user_can_delete_own_selected_history_and_all_filtered_data(): void
+    public function test_history_delete_hides_only_history_and_keeps_raw_data(): void
     {
         $schoolA = $this->makeSchool('TEMP Delete A');
         $schoolB = $this->makeSchool('TEMP Delete B');
@@ -36,9 +36,11 @@ class MeasurementDeletionTest extends TestCase
             ])
             ->assertRedirect(route('monitoring.history'));
 
-        $this->assertDatabaseMissing('qos_measurements', ['id' => $first->id]);
-        $this->assertDatabaseHas('qos_measurements', ['id' => $second->id]);
-        $this->assertDatabaseHas('qos_measurements', ['id' => $other->id]);
+        $this->assertDatabaseHas('qos_measurements', ['id' => $first->id]);
+        $this->assertNotNull($first->fresh()->history_deleted_at);
+        $this->assertNull($second->fresh()->history_deleted_at);
+        $this->assertNull($other->fresh()->history_deleted_at);
+        $this->assertDatabaseCount('notification_dismissals', 0);
 
         $this->actingAs($user)
             ->delete(route('monitoring.history.destroy'), [
@@ -47,11 +49,13 @@ class MeasurementDeletionTest extends TestCase
             ])
             ->assertRedirect(route('monitoring.history', ['school_id' => $schoolA->id]));
 
-        $this->assertDatabaseMissing('qos_measurements', ['id' => $second->id]);
-        $this->assertDatabaseHas('qos_measurements', ['id' => $other->id]);
+        $this->assertDatabaseHas('qos_measurements', ['id' => $second->id]);
+        $this->assertNotNull($second->fresh()->history_deleted_at);
+        $this->assertNull($other->fresh()->history_deleted_at);
+        $this->assertDatabaseCount('notification_dismissals', 0);
     }
 
-    public function test_user_cannot_delete_another_school_measurement(): void
+    public function test_user_cannot_hide_another_school_history(): void
     {
         $school = $this->makeSchool('TEMP Delete Own');
         $otherSchool = $this->makeSchool('TEMP Delete Other');
@@ -66,7 +70,7 @@ class MeasurementDeletionTest extends TestCase
             ])
             ->assertRedirect(route('monitoring.history'));
 
-        $this->assertDatabaseHas('qos_measurements', ['id' => $other->id]);
+        $this->assertNull($other->fresh()->history_deleted_at);
 
         $this->actingAs($user)
             ->delete(route('monitoring.history.destroy'), [
@@ -74,10 +78,10 @@ class MeasurementDeletionTest extends TestCase
             ])
             ->assertRedirect(route('monitoring.history'));
 
-        $this->assertDatabaseMissing('qos_measurements', ['id' => $own->id]);
+        $this->assertNotNull($own->fresh()->history_deleted_at);
     }
 
-    public function test_notification_page_can_delete_selected_notifications(): void
+    public function test_notification_delete_dismisses_only_notifications_and_keeps_measurements(): void
     {
         $school = $this->makeSchool('TEMP Delete Notification');
         $user = $this->makeUser($school->id);
@@ -95,16 +99,73 @@ class MeasurementDeletionTest extends TestCase
             ])
             ->assertRedirect(route('notifications.index'));
 
-        $this->assertDatabaseMissing('qos_measurements', ['id' => $measurement->id]);
+        $this->assertDatabaseHas('qos_measurements', ['id' => $measurement->id]);
+        $this->assertNull($measurement->fresh()->history_deleted_at);
+        $this->assertDatabaseHas('notification_dismissals', [
+            'user_id' => $user->id,
+            'measurement_id' => $measurement->id,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Belum ada data pengukuran untuk ditampilkan.');
+
+        $this->actingAs($user)
+            ->get(route('monitoring.history'))
+            ->assertOk()
+            ->assertSee('history-checkbox', false);
+    }
+
+    public function test_notification_delete_all_keeps_history_visible(): void
+    {
+        $school = $this->makeSchool('TEMP Delete All Notifications');
+        $user = $this->makeUser($school->id);
+
+        $first = $this->makeMeasurement($school);
+        $second = $this->makeMeasurement($school);
+
+        $this->actingAs($user)
+            ->delete(route('notifications.destroy'), [
+                'delete_all' => 1,
+                'school_id' => $school->id,
+            ])
+            ->assertRedirect(route('notifications.index', ['school_id' => $school->id]));
+
+        $this->assertDatabaseHas('qos_measurements', ['id' => $first->id]);
+        $this->assertDatabaseHas('qos_measurements', ['id' => $second->id]);
+        $this->assertNull($first->fresh()->history_deleted_at);
+        $this->assertNull($second->fresh()->history_deleted_at);
+        $this->assertDatabaseCount('notification_dismissals', 2);
+    }
+
+    public function test_user_cannot_dismiss_another_school_notification(): void
+    {
+        $school = $this->makeSchool('TEMP Dismiss Own');
+        $otherSchool = $this->makeSchool('TEMP Dismiss Other');
+        $user = $this->makeUser($school->id);
+        $other = $this->makeMeasurement($otherSchool);
+
+        $this->actingAs($user)
+            ->delete(route('notifications.destroy'), [
+                'ids' => [$other->id],
+            ])
+            ->assertRedirect(route('notifications.index'));
+
+        $this->assertDatabaseHas('qos_measurements', ['id' => $other->id]);
+        $this->assertDatabaseMissing('notification_dismissals', [
+            'user_id' => $user->id,
+            'measurement_id' => $other->id,
+        ]);
     }
 
     private function makeSchool(string $name): School
     {
         return School::create([
             'nama_sekolah' => $name,
-            'ip_target' => null,
-            'bandwidth' => null,
-            'paket_isp' => null,
+            'ip_target' => '192.168.1.1',
+            'bandwidth' => 100,
+            'paket_isp' => 'Test ISP',
             'status' => true,
         ]);
     }

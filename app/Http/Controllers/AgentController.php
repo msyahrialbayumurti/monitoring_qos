@@ -195,13 +195,32 @@ class AgentController extends Controller
             ? Carbon::parse($validated['measured_at'])->setTimezone(config('app.timezone'))
             : now();
 
+        $ping = isset($validated['ping'])
+            ? (float) $validated['ping']
+            : null;
+        $delay = isset($validated['delay'])
+            ? (float) $validated['delay']
+            : null;
+
+        /*
+         * Ping adalah RTT. Delay adalah delay satu arah = RTT / 2.
+         * Payload lama yang belum mengirim ping fallback memakai delay
+         * sebagai RTT agar data tetap konsisten.
+         */
+        if ($ping !== null) {
+            $delay = round($ping / 2, 2);
+        } elseif ($delay !== null) {
+            $ping = $delay;
+            $delay = round($delay / 2, 2);
+        }
+
         $measurement = QosMeasurement::create([
             'school_id' => $school->id,
             'throughput' => $validated['throughput'] ?? null,
-            'delay' => $validated['delay'] ?? null,
+            'delay' => $delay,
             'jitter' => $validated['jitter'] ?? null,
             'packet_loss' => $validated['packet_loss'] ?? null,
-            'ping' => $validated['ping'] ?? null,
+            'ping' => $ping,
             'gateway_ping' => $validated['gateway_ping'] ?? null,
             'gateway_jitter' => $validated['gateway_jitter'] ?? null,
             'gateway_packet_loss' => $validated['gateway_packet_loss'] ?? null,

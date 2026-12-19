@@ -75,6 +75,53 @@ class ManualQosRequestTest extends TestCase
         );
     }
 
+    public function test_agent_measurement_normalizes_delay_to_half_of_ping_rtt(): void
+    {
+        [$school] = $this->makeSchoolWithUser(now());
+
+        $this->withHeader('X-Agent-Token', $school->agent_token)
+            ->postJson('/api/agent/measurements', [
+                'throughput' => 50,
+                'delay' => 12,
+                'jitter' => 2,
+                'packet_loss' => 0,
+                'ping' => 300,
+                'success' => true,
+            ])
+            ->assertCreated();
+
+        $measurement = QosMeasurement::where('school_id', $school->id)
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($measurement);
+        $this->assertSame(300.0, (float) $measurement->ping);
+        $this->assertSame(150.0, (float) $measurement->delay);
+    }
+
+    public function test_legacy_agent_measurement_without_ping_uses_delay_as_rtt(): void
+    {
+        [$school] = $this->makeSchoolWithUser(now());
+
+        $this->withHeader('X-Agent-Token', $school->agent_token)
+            ->postJson('/api/agent/measurements', [
+                'throughput' => 50,
+                'delay' => 40,
+                'jitter' => 2,
+                'packet_loss' => 0,
+                'success' => true,
+            ])
+            ->assertCreated();
+
+        $measurement = QosMeasurement::where('school_id', $school->id)
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($measurement);
+        $this->assertSame(40.0, (float) $measurement->ping);
+        $this->assertSame(20.0, (float) $measurement->delay);
+    }
+
     public function test_manual_test_is_rejected_when_requested_again_within_five_minutes(): void
     {
         [$school, $user] = $this->makeSchoolWithUser(now());

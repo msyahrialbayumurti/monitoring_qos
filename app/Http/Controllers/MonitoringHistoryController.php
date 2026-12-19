@@ -42,6 +42,7 @@ class MonitoringHistoryController extends Controller
 
         $query = QosMeasurement::with('school')
             ->where('school_id', $schoolId)
+            ->whereNull('history_deleted_at')
             ->latest('measured_at');
 
         /*
@@ -140,7 +141,7 @@ class MonitoringHistoryController extends Controller
         Request $request,
         QosMeasurementDeletionService $deletion
     ) {
-        $deleted = $deletion->delete($request);
+        $deleted = $deletion->deleteHistory($request);
         $schoolId = $request->integer('school_id');
 
         return redirect()
@@ -151,8 +152,8 @@ class MonitoringHistoryController extends Controller
             ->with(
                 $deleted > 0 ? 'success' : 'error',
                 $deleted > 0
-                    ? "{$deleted} data monitoring berhasil dihapus."
-                    : 'Tidak ada data monitoring yang dihapus.'
+                    ? "{$deleted} data berhasil dihapus dari riwayat monitoring."
+                    : 'Tidak ada data riwayat monitoring yang dihapus.'
             );
     }
 }

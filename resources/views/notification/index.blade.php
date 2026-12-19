@@ -647,7 +647,7 @@
         id="notificationBulkForm"
         method="POST"
         action="{{ route('notifications.destroy') }}"
-        onsubmit="return confirm('Hapus notifikasi yang dipilih?');"
+        onsubmit="return confirm('Hapus notifikasi yang dipilih? Data pengukuran tetap tersimpan di menu lain.');"
     >
 
         @csrf
@@ -742,7 +742,7 @@
 
                     <div class="selection-hint">
 
-                        Centang notifikasi untuk menghapus sebagian atau gunakan Hapus Semua.
+                        Centang notifikasi untuk menghapus sebagian atau gunakan Hapus Semua. Data pengukuran tetap tersimpan di menu lain.
 
                     </div>
 
@@ -795,7 +795,7 @@
                     <form
                         method="POST"
                         action="{{ route('notifications.destroy') }}"
-                        onsubmit="return confirm('Hapus SEMUA notifikasi sesuai filter? Tindakan ini tidak dapat dibatalkan.');"
+                        onsubmit="return confirm('Hapus SEMUA notifikasi? Data pengukuran tetap tersimpan di menu lain.');"
                     >
 
                         @csrf

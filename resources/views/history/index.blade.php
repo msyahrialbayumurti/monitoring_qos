@@ -673,7 +673,7 @@
         id="historyBulkForm"
         method="POST"
         action="{{ route('monitoring.history.destroy') }}"
-        onsubmit="return confirm('Hapus data monitoring yang dipilih?');"
+        onsubmit="return confirm('Hapus data yang dipilih dari Riwayat Monitoring? Data asli tetap tersimpan di menu lain.');"
     >
 
         @csrf
@@ -788,7 +788,7 @@
 
                     <div class="selection-hint">
 
-                        Centang data untuk menghapus sebagian atau gunakan Hapus Semua.
+                        Centang data untuk menghapus sebagian dari riwayat atau gunakan Hapus Semua. Data asli tetap tersimpan di menu lain.
 
                     </div>
 
@@ -827,7 +827,7 @@
                     <form
                         method="POST"
                         action="{{ route('monitoring.history.destroy') }}"
-                        onsubmit="return confirm('Hapus SEMUA data monitoring sesuai filter? Tindakan ini tidak dapat dibatalkan.');"
+                        onsubmit="return confirm('Hapus SEMUA data dari Riwayat Monitoring? Data asli tetap tersimpan dan tetap tampil di menu lain.');"
                     >
 
                         @csrf

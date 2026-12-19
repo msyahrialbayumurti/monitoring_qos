@@ -9,10 +9,10 @@ class QoSMeasurementService
      *
      * Sumber data:
      * - Throughput : Speedtest download
-     * - Delay      : Speedtest latency
+     * - Delay      : Ping RTT / 2 (delay satu arah)
      * - Jitter     : Speedtest jitter
      * - Packet Loss: Speedtest packet loss
-     * - Ping       : Ping ke target IP
+     * - Ping       : Ping RTT ke target IP
      */
     public function measure(string $ip): array
     {
@@ -40,6 +40,20 @@ class QoSMeasurementService
          */
         $success = $speedtestResult['success'];
 
+        /*
+         * Ping adalah RTT. Fallback ke latency Speedtest
+         * jika ping target tidak menghasilkan nilai.
+         */
+        $ping = $pingResult['ping'] ?? $speedtestResult['ping'];
+
+        /*
+         * Delay adalah delay satu arah, sehingga dihitung
+         * setengah dari nilai RTT.
+         */
+        $delay = $ping !== null
+            ? round((float) $ping / 2, 2)
+            : null;
+
         return [
             'success' => $success,
 
@@ -49,14 +63,14 @@ class QoSMeasurementService
             'throughput' => $speedtestResult['throughput'],
 
             /*
-             * Ping menggunakan hasil ping ke target IP.
+             * Ping (RTT) ke target IP, fallback latency Speedtest.
              */
-            'ping' => $pingResult['ping'],
+            'ping' => $ping,
 
             /*
-             * Delay menggunakan latency Speedtest.
+             * Delay satu arah = RTT / 2.
              */
-            'delay' => $speedtestResult['ping'],
+            'delay' => $delay,
 
             /*
              * Jitter dari Speedtest.

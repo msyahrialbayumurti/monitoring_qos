@@ -12,7 +12,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 } catch {}
 
-$script:AgentVersion = '1.1.5'
+$script:AgentVersion = '1.1.6'
 $script:Config = $null
 
 $defaults = [ordered]@{
@@ -733,9 +733,15 @@ function Invoke-AgentCycle {
             speedtest = $speedtest
         } | ConvertTo-Json -Depth 8
 
+        $rateLimitedDelay = $null
+
+        if ($null -ne $ping.ping) {
+            $rateLimitedDelay = [Math]::Round(([double]$ping.ping / 2), 2)
+        }
+
         $payload = [ordered]@{
             throughput = $null
-            delay = $ping.ping
+            delay = $rateLimitedDelay
             jitter = $ping.jitter
             packet_loss = $ping.packet_loss
             ping = $ping.ping
@@ -790,12 +796,6 @@ function Invoke-AgentCycle {
         $packetLoss = $speedtest.packet_loss
     }
 
-    $delay = $speedtest.delay
-
-    if ($null -eq $delay) {
-        $delay = $ping.ping
-    }
-
     $jitterValue = $speedtest.jitter
 
     if ($null -eq $jitterValue) {
@@ -805,7 +805,13 @@ function Invoke-AgentCycle {
     $pingValue = $ping.ping
 
     if ($null -eq $pingValue) {
-        $pingValue = $delay
+        $pingValue = $speedtest.delay
+    }
+
+    $delay = $null
+
+    if ($null -ne $pingValue) {
+        $delay = [Math]::Round(([double]$pingValue / 2), 2)
     }
 
     $pingSource = 'unavailable'

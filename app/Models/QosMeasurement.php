@@ -26,6 +26,7 @@ class QosMeasurement extends Model
         'success',
         'raw_output',
         'measured_at',
+        'history_deleted_at',
     ];
 
     protected $casts = [
@@ -43,6 +44,7 @@ class QosMeasurement extends Model
         'target_success' => 'boolean',
         'success' => 'boolean',
         'measured_at' => 'datetime',
+        'history_deleted_at' => 'datetime',
     ];
 
     public function school()

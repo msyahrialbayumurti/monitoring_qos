@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\QosMeasurement;
 use App\Services\QosMeasurementDeletionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class NotificationController extends Controller
 {
@@ -18,8 +19,13 @@ class NotificationController extends Controller
             ? \App\Models\School::whereKey($schoolId)->get()
             : collect();
 
+        $dismissedIds = DB::table('notification_dismissals')
+            ->where('user_id', $user?->id)
+            ->select('measurement_id');
+
         $query = QosMeasurement::with('school')
             ->where('school_id', $schoolId)
+            ->whereNotIn('id', $dismissedIds)
             ->orderByDesc('measured_at');
 
         $measurements = $query->paginate(15)->withQueryString();
@@ -68,7 +74,7 @@ class NotificationController extends Controller
         Request $request,
         QosMeasurementDeletionService $deletion
     ) {
-        $deleted = $deletion->delete($request);
+        $deleted = $deletion->dismissNotifications($request);
         $schoolId = $request->integer('school_id');
 
         return redirect()
@@ -79,8 +85,8 @@ class NotificationController extends Controller
             ->with(
                 $deleted > 0 ? 'success' : 'error',
                 $deleted > 0
-                    ? "{$deleted} data notifikasi berhasil dihapus."
-                    : 'Tidak ada data notifikasi yang dihapus.'
+                    ? "{$deleted} notifikasi berhasil dihapus."
+                    : 'Tidak ada notifikasi yang dihapus.'
             );
     }
 }
